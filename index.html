@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lowkey — vibrant social signals &amp; public walls</title>
+  <meta name="description" content="Send just-a-friend, wanna-be-friends, or crush signals as unknown or known, share your personal link, and host a live public comment wall." />
+  <meta name="theme-color" content="#0c0714" />
+  <link rel="canonical" href="https://lowkey.app/" />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="lowkey — vibrant social signals" />
+  <meta property="og:description" content="Quiet social signals and public comment walls with unknown or known mode." />
+  <meta property="og:url" content="https://lowkey.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="lowkey — vibrant social signals" />
+  <meta name="twitter:description" content="Send signals or drop a comment on a public wall." />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff3b7f'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2310e8c0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230c0714'/%3E%3Ccircle cx='32' cy='32' r='16' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            coralRose: '#ff3b7f',
+            hotMagenta: '#ff4d8d',
+            hyperViolet: '#8b5cf6',
+            solarTangerine: '#ff8a3d',
+            cyanMint: '#10e8c0',
+            amberGold: '#ffb020',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #fbf8ff;
+      --bg-surface: rgba(255, 255, 255, 0.78);
+      --bg-surface-strong: rgba(255, 255, 255, 0.92);
+      --bg-pill: rgba(24, 14, 42, 0.06);
+      --border-subtle: rgba(24, 14, 42, 0.11);
+      --border-glow: rgba(139, 92, 246, 0.28);
+      --text-primary: #140b24;
+      --text-muted: #5a4b73;
+      --accent-friend: #059669;
+      --accent-wanna: #d97706;
+      --accent-crush: #e11d63;
+      --aurora-1: rgba(255, 59, 127, 0.16);
+      --aurora-2: rgba(139, 92, 246, 0.17);
+      --aurora-3: rgba(16, 232, 192, 0.16);
+      --aurora-4: rgba(255, 138, 61, 0.14);
+      --grain-opacity: 0.025;
+      --shadow-card: 0 16px 42px -18px rgba(45, 18, 86, 0.18);
+    }
+
+    html.dark {
+      --bg-canvas: #0c0714;
+      --bg-surface: rgba(24, 14, 42, 0.68);
+      --bg-surface-strong: rgba(29, 17, 50, 0.88);
+      --bg-pill: rgba(255, 255, 255, 0.06);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-glow: rgba(255, 77, 141, 0.34);
+      --text-primary: #faf7ff;
+      --text-muted: #b6a8d0;
+      --accent-friend: #10e8c0;
+      --accent-wanna: #ffb020;
+      --accent-crush: #ff3b7f;
+      --aurora-1: rgba(255, 59, 127, 0.24);
+      --aurora-2: rgba(139, 92, 246, 0.26);
+      --aurora-3: rgba(16, 232, 192, 0.17);
+      --aurora-4: rgba(255, 138, 61, 0.18);
+      --grain-opacity: 0.045;
+      --shadow-card: 0 22px 55px -20px rgba(0, 0, 0, 0.65);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 260ms ease, color 260ms ease;
+    }
+
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(82px);
+      animation: auroraDrift 18s ease-in-out infinite alternate;
+    }
+
+    .aurora-blob-1 {
+      width: 44rem;
+      height: 44rem;
+      top: -14rem;
+      left: -12rem;
+      background: radial-gradient(circle, var(--aurora-1), transparent 70%);
+    }
+
+    .aurora-blob-2 {
+      width: 42rem;
+      height: 42rem;
+      top: 12%;
+      right: -16rem;
+      background: radial-gradient(circle, var(--aurora-2), transparent 70%);
+      animation-delay: -6s;
+    }
+
+    .aurora-blob-3 {
+      width: 36rem;
+      height: 36rem;
+      bottom: -14rem;
+      left: 18%;
+      background: radial-gradient(circle, var(--aurora-3), transparent 70%);
+      animation-delay: -11s;
+    }
+
+    .aurora-blob-4 {
+      width: 30rem;
+      height: 30rem;
+      bottom: 8%;
+      right: 10%;
+      background: radial-gradient(circle, var(--aurora-4), transparent 70%);
+      animation-delay: -4s;
+    }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: var(--grain-opacity);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.85) 0.55px, transparent 0.55px);
+      background-size: 3px 3px;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(28px, -22px, 0) scale(1.06); }
+      100% { transform: translate3d(-20px, 24px, 0) scale(0.97); }
+    }
+
+    .glass-nav {
+      background: var(--bg-surface-strong);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 36px -16px rgba(0, 0, 0, 0.35);
+    }
+
+    .pill-surface {
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .bento-card {
+      position: relative;
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.5rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-glow);
+    }
+
+    .aurora-frame {
+      background: linear-gradient(135deg, rgba(255, 59, 127, 0.55), rgba(139, 92, 246, 0.55), rgba(16, 232, 192, 0.45));
+      padding: 1px;
+      border-radius: 1.55rem;
+      box-shadow: 0 24px 60px -22px rgba(255, 59, 127, 0.34);
+    }
+
+    .cta-aurora {
+      background: linear-gradient(135deg, #ff3b7f 0%, #8b5cf6 55%, #ff8a3d 100%);
+      background-size: 180% 180%;
+      box-shadow: 0 14px 30px -10px rgba(255, 59, 127, 0.55);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-position 350ms ease;
+    }
+
+    .cta-aurora:hover {
+      background-position: 100% 0%;
+      transform: translateY(-1px);
+      box-shadow: 0 18px 36px -10px rgba(139, 92, 246, 0.6);
+    }
+
+    .cta-aurora:active {
+      transform: scale(0.97);
+    }
+
+    .text-theme { color: var(--text-primary); }
+    .text-muted-theme { color: var(--text-muted); }
+    .border-theme { border-color: var(--border-subtle); }
+
+    .text-aurora {
+      background: linear-gradient(110deg, #ff3b7f 0%, #ff8a3d 42%, #8b5cf6 78%, #10e8c0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-pill.is-active {
+      background: linear-gradient(135deg, #ff3b7f, #8b5cf6);
+      color: #ffffff;
+      box-shadow: 0 6px 20px -6px rgba(255, 59, 127, 0.65);
+    }
+
+    .view-enter {
+      animation: viewFade 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tooltip-wrap .tooltip-box {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+    .tooltip-wrap:hover .tooltip-box,
+    .tooltip-wrap:focus-within .tooltip-box {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    :focus-visible {
+      outline: 2px solid #ff3b7f;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-blob, .view-enter, .cta-aurora, .bento-card {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media print {
+      .aurora-layer, .film-grain, header, nav, #cookieBanner, #backToTopBtn, #toast, #mobileDrawer, [role="dialog"] {
+        display: none !important;
+      }
+      body { background: #fff !important; color: #000 !important; }
+      .bento-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+  </style>
+</head>
+<body class="pb-24 md:pb-14 selection:bg-coralRose/30">
+  <!-- Skip to content -->
+  <a href="#mainContent" class="sr-only focus:not-sr-only fixed top-3 left-3 z-[60] px-4 py-2 rounded-full bg-coralRose text-white text-xs font-semibold">
+    Skip to content
+  </a>
+
+  <!-- Animated Aurora Backdrop + Grain -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-blob aurora-blob-1"></div>
+    <div class="aurora-blob aurora-blob-2"></div>
+    <div class="aurora-blob aurora-blob-3"></div>
+    <div class="aurora-blob aurora-blob-4"></div>
+  </div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Sticky Glass Header -->
+    <header class="sticky top-0 z-40 px-4 sm:px-6 pt-3.5 pb-2">
+      <div class="max-w-[1120px] mx-auto glass-nav rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 shrink-0">
+          <a href="#send" id="brandLogo" class="flex items-center gap-2.5 group">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, #ff3b7f, #8b5cf6 60%, #10e8c0);">
+              <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" />
+              </svg>
+            </span>
+            <span class="font-display font-extrabold text-base tracking-tight text-theme">lowkey</span>
+          </a>
+          <span class="hidden lg:inline-flex items-center gap-1.5 font-mono text-[10px] px-2.5 py-1 rounded-full pill-surface text-muted-theme">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyanMint animate-pulse"></span>
+            signals &amp; wall
+          </span>
+        </div>
+
+        <!-- Desktop Pill Nav -->
+        <nav class="hidden md:flex items-center gap-1 p-1 rounded-full pill-surface" aria-label="Primary navigation">
+          <button type="button" data-nav="send" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold tracking-tight transition-all">Signal</button>
+          <button type="button" data-nav="signals" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold tracking-tight transition-all flex items-center gap-1.5">
+            <span>Signals</span>
+            <span id="navSignalBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-coralRose/20 text-coralRose">0</span>
+          </button>
+          <button type="button" data-nav="comments" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold tracking-tight transition-all flex items-center gap-1.5">
+            <span>Comments</span>
+            <span id="navCommentBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-cyanMint/20 text-cyanMint">0</span>
+          </button>
+          <button type="button" data-nav="link" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold tracking-tight transition-all">My Link</button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="relative hidden sm:block">
+            <input id="globalSearchInput" type="search" placeholder="Search people or notes..." aria-label="Search people or notes"
+              class="w-40 lg:w-52 rounded-full pill-surface pl-3.5 pr-7 py-1.5 text-xs text-theme placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-coralRose/50" />
+            <button type="button" id="clearSearchBtn" aria-label="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-theme text-xs">&times;</button>
+          </div>
+
+          <button type="button" id="themeToggleBtn" aria-label="Toggle dark or light mode"
+            class="w-9 h-9 rounded-full pill-surface flex items-center justify-center text-theme hover:border-coralRose/50 transition active:scale-95">
+            <svg id="iconSun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <button type="button" id="accountBtn" class="px-3.5 py-1.5 rounded-full pill-surface hover:border-hyperViolet/60 flex items-center gap-2 text-xs font-semibold text-theme transition active:scale-95">
+            <span id="headerAvatar" class="w-5 h-5 rounded-full text-[9px] font-mono font-bold text-white flex items-center justify-center">KL</span>
+            <span id="headerHandle" class="font-mono text-[11px] max-w-[96px] truncate">@kile</span>
+          </button>
+
+          <button type="button" id="mobileMenuBtn" aria-label="Open menu"
+            class="md:hidden w-9 h-9 rounded-full pill-surface flex items-center justify-center text-theme">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Bento Workspace -->
+    <main id="mainContent" class="flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 pt-5 pb-8 space-y-6">
+
+      <!-- VIEW 1: SEND SIGNAL (No Skip Button) -->
+      <section id="view-send" class="app-view view-enter space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-theme">quiet social signals</p>
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.05] mt-1">
+              Say it <span class="text-aurora">without the noise.</span>
+            </h1>
+          </div>
+          <div class="flex items-center gap-2 self-start md:self-auto">
+            <span class="px-3 py-1.5 rounded-full pill-surface font-mono text-[11px] text-cyanMint">01 friend</span>
+            <span class="px-3 py-1.5 rounded-full pill-surface font-mono text-[11px] text-amberGold">02 wanna</span>
+            <span class="px-3 py-1.5 rounded-full pill-surface font-mono text-[11px] text-coralRose">03 crush</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left: Directory Rail -->
+          <aside class="lg:col-span-4 bento-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-theme">Choose recipient</h2>
+              <button type="button" id="openCreateFromSendBtn" class="font-mono text-[11px] font-semibold text-coralRose hover:underline">+ new account</button>
+            </div>
+            <div id="recipientList" class="space-y-2 max-h-[370px] overflow-y-auto pr-1"></div>
+          </aside>
+
+          <!-- Right: Signal Composer Card -->
+          <div class="lg:col-span-8 aurora-frame">
+            <div class="bento-card p-5 sm:p-7 space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-theme">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div id="targetAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center font-mono text-sm font-bold text-white shrink-0 shadow-lg">KL</div>
+                  <div class="min-w-0">
+                    <h2 id="targetName" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-theme truncate">Kile</h2>
+                    <p id="targetHandle" class="font-mono text-xs text-muted-theme truncate">@kile</p>
+                  </div>
+                </div>
+
+                <!-- Unknown / Known Toggle -->
+                <div class="tooltip-wrap relative">
+                  <div class="p-1 rounded-full pill-surface grid grid-cols-2 gap-1" role="group" aria-label="Sender visibility">
+                    <button type="button" id="visUnknownBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Unknown</button>
+                    <button type="button" id="visKnownBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Known</button>
+                  </div>
+                  <div class="tooltip-box absolute right-0 top-full mt-2 w-56 p-2.5 rounded-xl glass-nav text-[11px] text-muted-theme z-20">
+                    Unknown hides your identity. Known attaches your name &amp; handle.
+                  </div>
+                </div>
+              </div>
+
+              <p id="targetBio" class="text-sm text-muted-theme leading-relaxed">music, late drives, and quiet honesty.</p>
+
+              <!-- Known Sender Fields -->
+              <div id="knownSenderFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="senderNameInput" class="block font-mono text-[10px] uppercase tracking-wider text-muted-theme mb-1.5">Your name</label>
+                  <input id="senderNameInput" type="text" maxlength="32" placeholder="Your display name"
+                    class="w-full rounded-xl pill-surface px-3.5 py-2.5 text-sm text-theme placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-coralRose/50" />
+                </div>
+                <div>
+                  <label for="senderHandleInput" class="block font-mono text-[10px] uppercase tracking-wider text-muted-theme mb-1.5">Your @handle</label>
+                  <input id="senderHandleInput" type="text" maxlength="24" placeholder="@handle"
+                    class="w-full rounded-xl pill-surface px-3.5 py-2.5 text-sm font-mono text-theme placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-coralRose/50" />
+                </div>
+              </div>
+
+              <!-- Three Signal Types -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" data-signal-type="just_friend" class="signal-type-btn group text-left p-4 rounded-2xl pill-surface transition-all active:scale-[0.98]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyanMint shadow-[0_0_12px_#10e8c0]"></span>
+                    <span class="font-mono text-[10px] text-muted-theme">01</span>
+                  </div>
+                  <p class="text-sm font-bold text-theme">Just a friend</p>
+                  <p class="text-[11px] text-muted-theme mt-0.5">Solid platonic energy.</p>
+                </button>
+
+                <button type="button" data-signal-type="wanna_be_friends" class="signal-type-btn group text-left p-4 rounded-2xl pill-surface transition-all active:scale-[0.98]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amberGold shadow-[0_0_12px_#ffb020]"></span>
+                    <span class="font-mono text-[10px] text-muted-theme">02</span>
+                  </div>
+                  <p class="text-sm font-bold text-theme">Wanna be friends</p>
+                  <p class="text-[11px] text-muted-theme mt-0.5">Open to linking up.</p>
+                </button>
+
+                <button type="button" data-signal-type="crush" class="signal-type-btn group text-left p-4 rounded-2xl pill-surface transition-all active:scale-[0.98]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-coralRose shadow-[0_0_12px_#ff3b7f]"></span>
+                    <span class="font-mono text-[10px] text-muted-theme">03</span>
+                  </div>
+                  <p class="text-sm font-bold text-theme">I have a crush on you</p>
+                  <p class="text-[11px] text-muted-theme mt-0.5">Quietly catching feelings.</p>
+                </button>
+              </div>
+
+              <!-- Optional Note -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="signalNoteInput" class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Optional one-line note</label>
+                  <span id="signalNoteCount" class="font-mono text-[10px] text-muted-theme">0 / 140</span>
+                </div>
+                <input id="signalNoteInput" type="text" maxlength="140" placeholder="Add a short line if you want..."
+                  class="w-full rounded-2xl pill-surface px-4 py-3 text-sm text-theme placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-hyperViolet/50" />
+                <p id="signalErrorMsg" class="font-mono text-[11px] text-coralRose min-h-[1rem]"></p>
+              </div>
+
+              <!-- Submit -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <p id="signalModeSummary" class="font-mono text-[11px] text-muted-theme">Sending as Unknown &middot; I have a crush on you</p>
+                <button type="button" id="sendSignalBtn" class="cta-aurora px-7 py-3 rounded-full text-sm font-bold text-white shrink-0">
+                  Send signal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SIGNALS INBOX & DASHBOARD -->
+      <section id="view-signals" class="app-view hidden view-enter space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-theme">received signals</p>
+            <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-theme mt-0.5">
+              Signals for <span id="signalsOwnerHandle" class="font-mono text-aurora">@kile</span>
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="signalFilterBar" class="p-1 rounded-full pill-surface inline-flex items-center gap-1">
+              <button type="button" data-filter="all" class="filter-pill px-3 py-1 rounded-full text-[11px] font-semibold transition">All</button>
+              <button type="button" data-filter="just_friend" class="filter-pill px-3 py-1 rounded-full text-[11px] font-semibold transition">Friends</button>
+              <button type="button" data-filter="wanna_be_friends" class="filter-pill px-3 py-1 rounded-full text-[11px] font-semibold transition">Wanna</button>
+              <button type="button" data-filter="crush" class="filter-pill px-3 py-1 rounded-full text-[11px] font-semibold transition">Crushes</button>
+            </div>
+            <button type="button" id="lockNowBtn" class="hidden px-3.5 py-1.5 rounded-full pill-surface font-mono text-[11px] text-amberGold hover:border-amberGold/50 transition">Lock</button>
+          </div>
+        </div>
+
+        <!-- PIN Lock Gate -->
+        <div id="pinLockCard" class="hidden bento-card p-8 max-w-md mx-auto text-center space-y-4">
+          <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center bg-hyperViolet/20 text-hyperViolet">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h3 class="font-display text-xl font-bold text-theme">Inbox locked</h3>
+          <p class="text-xs text-muted-theme">Enter your privacy PIN to view who sent friends, wanna-be-friends, or crush signals.</p>
+          <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN"
+            class="w-full rounded-xl pill-surface px-4 py-2.5 text-center font-mono text-sm text-theme focus:outline-none focus:ring-2 focus:ring-coralRose/50" />
+          <p id="unlockPinError" class="hidden font-mono text-[11px] text-coralRose">Incorrect PIN.</p>
+          <button type="button" id="unlockPinBtn" class="cta-aurora w-full py-2.5 rounded-full text-xs font-bold text-white">Unlock inbox</button>
+        </div>
+
+        <!-- KPI Bento Strip -->
+        <div id="signalsContent">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+            <div class="bento-card p-4 overflow-hidden">
+              <div class="h-1 w-full rounded-full mb-3" style="background: linear-gradient(90deg, #ff3b7f, #8b5cf6, #10e8c0);"></div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Total received</p>
+              <p id="kpiTotal" class="font-display text-3xl font-extrabold text-theme mt-1">0</p>
+            </div>
+            <div class="bento-card p-4 overflow-hidden">
+              <div class="h-1 w-full rounded-full mb-3 bg-cyanMint"></div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Just a friend</p>
+              <p id="kpiFriends" class="font-display text-3xl font-extrabold text-cyanMint mt-1">0</p>
+            </div>
+            <div class="bento-card p-4 overflow-hidden">
+              <div class="h-1 w-full rounded-full mb-3 bg-amberGold"></div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Wanna be friends</p>
+              <p id="kpiWanna" class="font-display text-3xl font-extrabold text-amberGold mt-1">0</p>
+            </div>
+            <div class="bento-card p-4 overflow-hidden">
+              <div class="h-1 w-full rounded-full mb-3 bg-coralRose"></div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Crushes</p>
+              <p id="kpiCrushes" class="font-display text-3xl font-extrabold text-coralRose mt-1">0</p>
+            </div>
+          </div>
+
+          <div id="signalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: COMMENTS WALL -->
+      <section id="view-comments" class="app-view hidden view-enter max-w-2xl mx-auto w-full space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-theme">public wall</p>
+            <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-theme mt-0.5">
+              Comments for <span id="commentsOwnerHandle" class="font-mono text-cyanMint">@kile</span>
+            </h2>
+          </div>
+          <div class="p-1 rounded-full pill-surface inline-flex items-center gap-1 self-start sm:self-auto">
+            <button type="button" data-sort="newest" class="comment-sort-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition">Newest</button>
+            <button type="button" data-sort="top" class="comment-sort-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition">Top</button>
+          </div>
+        </div>
+        <div id="commentsTabMount" class="space-y-4"></div>
+      </section>
+
+      <!-- VIEW 4: MY SHAREABLE LINK -->
+      <section id="view-link" class="app-view hidden view-enter max-w-2xl mx-auto w-full space-y-5">
+        <div class="aurora-frame">
+          <div class="bento-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-theme">shareable link</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-theme mt-0.5">Drop it on your socials</h2>
+              </div>
+              <button type="button" id="openAccountFromLinkBtn" class="px-4 py-2 rounded-full pill-surface text-xs font-semibold text-theme hover:border-coralRose/50 transition">
+                Edit profile / account
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl pill-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <code id="myShareUrlText" class="font-mono text-xs sm:text-sm text-theme break-all">https://lowkey.app/#u/kile</code>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="copyShareLinkBtn" class="cta-aurora px-4 py-2 rounded-full text-xs font-bold text-white">Copy link</button>
+                <button type="button" id="previewPublicLinkBtn" class="px-4 py-2 rounded-full pill-surface text-xs font-semibold text-theme">Open page</button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Quick share presets</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button type="button" data-social="ig" class="social-share-btn py-2.5 px-3 rounded-2xl pill-surface hover:border-coralRose/60 text-xs font-semibold text-theme transition">IG Story</button>
+                <button type="button" data-social="tiktok" class="social-share-btn py-2.5 px-3 rounded-2xl pill-surface hover:border-cyanMint/60 text-xs font-semibold text-theme transition">TikTok</button>
+                <button type="button" data-social="whatsapp" class="social-share-btn py-2.5 px-3 rounded-2xl pill-surface hover:border-amberGold/60 text-xs font-semibold text-theme transition">WhatsApp</button>
+                <button type="button" data-social="x" class="social-share-btn py-2.5 px-3 rounded-2xl pill-surface hover:border-hyperViolet/60 text-xs font-semibold text-theme transition">X / Post</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PUBLIC LINK DROP CARD (#u/username) -->
+      <section id="view-public" class="app-view hidden view-enter max-w-xl mx-auto w-full space-y-5">
+        <div id="publicDropForm" class="aurora-frame">
+          <div class="bento-card p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="pubAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center font-mono text-sm font-bold text-white shrink-0">KL</div>
+                <div class="min-w-0">
+                  <h2 id="pubName" class="font-display text-xl font-extrabold text-theme truncate">Kile</h2>
+                  <p id="pubHandle" class="font-mono text-xs text-muted-theme truncate">@kile</p>
+                </div>
+              </div>
+              <div class="p-1 rounded-full pill-surface grid grid-cols-2 gap-1">
+                <button type="button" id="pubVisUnknownBtn" class="px-3 py-1 rounded-full text-[11px] font-semibold transition">Unknown</button>
+                <button type="button" id="pubVisKnownBtn" class="px-3 py-1 rounded-full text-[11px] font-semibold transition">Known</button>
+              </div>
+            </div>
+
+            <p id="pubBio" class="text-sm text-muted-theme"></p>
+
+            <div id="pubKnownFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="pubSenderName" type="text" maxlength="32" placeholder="Your name" class="rounded-xl pill-surface px-3.5 py-2 text-xs text-theme placeholder:text-muted-theme focus:outline-none" />
+              <input id="pubSenderHandle" type="text" maxlength="24" placeholder="@handle" class="rounded-xl pill-surface px-3.5 py-2 text-xs font-mono text-theme placeholder:text-muted-theme focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" data-pub-type="just_friend" class="pub-type-btn p-3.5 rounded-2xl pill-surface text-left transition">
+                <span class="block w-2 h-2 rounded-full bg-cyanMint mb-1.5"></span>
+                <span class="block text-xs font-bold text-theme">Just a friend</span>
+              </button>
+              <button type="button" data-pub-type="wanna_be_friends" class="pub-type-btn p-3.5 rounded-2xl pill-surface text-left transition">
+                <span class="block w-2 h-2 rounded-full bg-amberGold mb-1.5"></span>
+                <span class="block text-xs font-bold text-theme">Wanna be friends</span>
+              </button>
+              <button type="button" data-pub-type="crush" class="pub-type-btn p-3.5 rounded-2xl pill-surface text-left transition">
+                <span class="block w-2 h-2 rounded-full bg-coralRose mb-1.5"></span>
+                <span class="block text-xs font-bold text-theme">I have a crush on you</span>
+              </button>
+            </div>
+
+            <input id="pubNoteInput" type="text" maxlength="140" placeholder="Optional short note..."
+              class="w-full rounded-2xl pill-surface px-4 py-2.5 text-sm text-theme placeholder:text-muted-theme focus:outline-none" />
+            <p id="pubErrorMsg" class="font-mono text-[11px] text-coralRose min-h-[1rem]"></p>
+
+            <button type="button" id="pubSendBtn" class="cta-aurora w-full py-3 rounded-full text-sm font-bold text-white">Send signal</button>
+          </div>
+        </div>
+
+        <div id="publicSuccessScreen" class="hidden bento-card p-7 text-center space-y-4">
+          <p class="font-mono text-xs uppercase tracking-widest text-cyanMint">Signal delivered</p>
+          <h3 class="font-display text-2xl font-extrabold text-theme">Your signal is in.</h3>
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" id="pubAnotherBtn" class="flex-1 py-2.5 rounded-full pill-surface text-xs font-semibold text-theme">Send another</button>
+            <button type="button" id="pubCreateBtn" class="cta-aurora flex-1 py-2.5 rounded-full text-xs font-bold text-white">Create my link</button>
+          </div>
+        </div>
+
+        <div id="publicCommentsMount" class="space-y-4"></div>
+      </section>
+
+      <!-- VIEW 6: 404 FALLBACK -->
+      <section id="view-404" class="app-view hidden view-enter max-w-md mx-auto w-full py-12 text-center">
+        <div class="bento-card p-8 space-y-4">
+          <p class="font-mono text-xs text-coralRose">404</p>
+          <h2 class="font-display text-2xl font-extrabold text-theme">Route not found</h2>
+          <p class="text-xs text-muted-theme">That link does not exist on this radar.</p>
+          <button type="button" data-nav="send" class="cta-aurora px-6 py-2.5 rounded-full text-xs font-bold text-white">Back to Signal</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-[1120px] w-full mx-auto px-4 sm:px-6 pt-4 pb-6 border-t border-theme flex flex-wrap items-center justify-between gap-3 text-xs text-muted-theme">
+      <span class="font-mono text-[11px]">lowkey &middot; vibrant editorial signals</span>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" data-open-modal="aboutModal" class="hover:text-theme transition">About</button>
+        <button type="button" data-open-modal="faqModal" class="hover:text-theme transition">FAQ</button>
+        <button type="button" data-open-modal="contactModal" class="hover:text-theme transition">Contact</button>
+        <button type="button" data-open-modal="privacyModal" class="hover:text-theme transition">Privacy</button>
+        <button type="button" data-open-modal="termsModal" class="hover:text-theme transition">Terms</button>
+        <button type="button" data-open-modal="resetModal" class="hover:text-coralRose transition">Reset</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Pill Nav -->
+  <nav class="md:hidden fixed bottom-4 left-4 right-4 z-40 glass-nav rounded-full p-1.5 grid grid-cols-4 gap-1" aria-label="Mobile navigation">
+    <button type="button" data-nav="send" class="nav-pill py-2 rounded-full text-[11px] font-semibold transition-all">Signal</button>
+    <button type="button" data-nav="signals" class="nav-pill py-2 rounded-full text-[11px] font-semibold transition-all">Signals</button>
+    <button type="button" data-nav="comments" class="nav-pill py-2 rounded-full text-[11px] font-semibold transition-all">Wall</button>
+    <button type="button" data-nav="link" class="nav-pill py-2 rounded-full text-[11px] font-semibold transition-all">Link</button>
+  </nav>
+
+  <!-- Back to Top -->
+  <button type="button" id="backToTopBtn" aria-label="Back to top"
+    class="hidden fixed bottom-20 md:bottom-6 right-5 z-40 w-10 h-10 rounded-full glass-nav flex items-center justify-center text-theme hover:border-coralRose/60 transition">
+    &uarr;
+  </button>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] glass-nav px-4 py-2 rounded-full font-mono text-xs text-theme border-coralRose/40">
+    <span id="toastText">Done</span>
+  </div>
+
+  <!-- Cookie Consent Banner -->
+  <div id="cookieBanner" class="hidden fixed bottom-20 md:bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-sm z-40 glass-nav rounded-2xl p-4 space-y-3">
+    <p class="text-xs text-muted-theme leading-relaxed">
+      This app uses local browser storage only for accounts, signals, comments, theme, and PIN settings.
+    </p>
+    <div class="flex justify-end gap-2">
+      <button type="button" id="acceptCookiesBtn" class="cta-aurora px-4 py-1.5 rounded-full text-xs font-bold text-white">Got it</button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div id="mobileDrawer" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm md:hidden" role="dialog" aria-modal="true">
+    <div class="ml-auto h-full w-72 glass-nav p-6 flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="font-display font-extrabold text-lg text-theme">lowkey</span>
+          <button type="button" data-close-modal="mobileDrawer" class="text-muted-theme text-lg">&times;</button>
+        </div>
+        <input id="drawerSearchInput" type="search" placeholder="Search..." class="w-full rounded-xl pill-surface px-3.5 py-2 text-xs text-theme" />
+        <div class="flex flex-col gap-1.5">
+          <button type="button" data-nav="send" class="nav-pill text-left px-4 py-2.5 rounded-xl text-sm font-semibold">Signal</button>
+          <button type="button" data-nav="signals" class="nav-pill text-left px-4 py-2.5 rounded-xl text-sm font-semibold">Signals</button>
+          <button type="button" data-nav="comments" class="nav-pill text-left px-4 py-2.5 rounded-xl text-sm font-semibold">Comments</button>
+          <button type="button" data-nav="link" class="nav-pill text-left px-4 py-2.5 rounded-xl text-sm font-semibold">My Link</button>
+        </div>
+      </div>
+      <button type="button" id="drawerAccountBtn" class="cta-aurora w-full py-2.5 rounded-full text-xs font-bold text-white">Account &amp; Switch</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Account / Create Account / Sign In -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bento-card p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-extrabold text-theme">Account &amp; Switch</h3>
+        <button type="button" data-close-modal="accountModal" class="text-muted-theme text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Switch profile</p>
+        <div id="accountSwitchList" class="space-y-1.5"></div>
+      </div>
+
+      <form id="createAccountForm" class="space-y-3 pt-3 border-t border-theme">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Create new account</p>
+        <input id="accNameInput" type="text" required maxlength="32" placeholder="Display name" class="w-full rounded-xl pill-surface px-3.5 py-2 text-xs text-theme" />
+        <input id="accHandleInput" type="text" required maxlength="24" placeholder="handle (e.g. kile)" class="w-full rounded-xl pill-surface px-3.5 py-2 text-xs font-mono text-theme" />
+        <input id="accBioInput" type="text" maxlength="100" placeholder="Optional bio" class="w-full rounded-xl pill-surface px-3.5 py-2 text-xs text-theme" />
+        <div class="relative">
+          <input id="accPinInput" type="password" maxlength="12" placeholder="Optional privacy PIN / password" class="w-full rounded-xl pill-surface px-3.5 py-2 pr-14 text-xs font-mono text-theme" />
+          <button type="button" id="togglePinVisBtn" class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-coralRose">Show</button>
+        </div>
+        <button type="submit" class="cta-aurora w-full py-2.5 rounded-full text-xs font-bold text-white">Create &amp; switch</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supporting Modals -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bento-card p-6 space-y-3">
+      <h3 class="font-display text-lg font-extrabold text-theme">About lowkey</h3>
+      <p class="text-xs text-muted-theme leading-relaxed">A colorful, low-pressure space to send friend, wanna-be-friends, or crush signals as Unknown or Known, share your link, and host a public comment wall.</p>
+      <button type="button" data-close-modal="aboutModal" class="pill-surface px-4 py-2 rounded-full text-xs font-semibold text-theme">Close</button>
+    </div>
+  </div>
+
+  <div id="faqModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bento-card p-6 space-y-3">
+      <h3 class="font-display text-lg font-extrabold text-theme">FAQ</h3>
+      <p class="text-xs text-muted-theme leading-relaxed"><strong class="text-theme">Is there a skip button?</strong> No—every card lets you pick one of the three signals directly.</p>
+      <p class="text-xs text-muted-theme leading-relaxed"><strong class="text-theme">How does PIN lock work?</strong> Set a PIN when creating an account to lock your Signals inbox.</p>
+      <button type="button" data-close-modal="faqModal" class="pill-surface px-4 py-2 rounded-full text-xs font-semibold text-theme">Close</button>
+    </div>
+  </div>
+
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <form id="contactForm" class="w-full max-w-md bento-card p-6 space-y-3">
+      <h3 class="font-display text-lg font-extrabold text-theme">Contact</h3>
+      <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="email" required placeholder="Your email" class="w-full rounded-xl pill-surface px-3.5 py-2 text-xs text-theme" />
+      <textarea rows="3" required placeholder="Message..." class="w-full rounded-xl pill-surface px-3.5 py-2 text-xs text-theme resize-none"></textarea>
+      <div class="flex gap-2">
+        <button type="button" data-close-modal="contactModal" class="pill-surface px-4 py-2 rounded-full text-xs font-semibold text-theme">Cancel</button>
+        <button type="submit" class="cta-aurora px-5 py-2 rounded-full text-xs font-bold text-white">Send</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bento-card p-6 space-y-3">
+      <h3 class="font-display text-lg font-extrabold text-theme">Privacy</h3>
+      <p class="text-xs text-muted-theme leading-relaxed">All profiles, signals, comments, and PINs are stored locally in your browser via localStorage with zero external trackers.</p>
+      <button type="button" data-close-modal="privacyModal" class="pill-surface px-4 py-2 rounded-full text-xs font-semibold text-theme">Close</button>
+    </div>
+  </div>
+
+  <div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bento-card p-6 space-y-3">
+      <h3 class="font-display text-lg font-extrabold text-theme">Terms</h3>
+      <p class="text-xs text-muted-theme leading-relaxed">Keep comments respectful. Links are blocked in public comments, and cooldowns prevent spam.</p>
+      <button type="button" data-close-modal="termsModal" class="pill-surface px-4 py-2 rounded-full text-xs font-semibold text-theme">Close</button>
+    </div>
+  </div>
+
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm bento-card p-6 space-y-4">
+      <h3 class="font-display text-lg font-extrabold text-theme">Reset local data?</h3>
+      <p class="text-xs text-muted-theme">Clears profiles, signals, comments, and PIN settings in this browser.</p>
+      <div class="flex gap-2">
+        <button type="button" data-close-modal="resetModal" class="flex-1 py-2.5 rounded-full pill-surface text-xs font-semibold text-theme">Cancel</button>
+        <button type="button" id="confirmResetBtn" class="flex-1 py-2.5 rounded-full bg-coralRose text-xs font-bold text-white">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deleteCommentModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm bento-card p-6 space-y-4">
+      <h3 class="font-display text-lg font-extrabold text-theme">Delete comment?</h3>
+      <p class="text-xs text-muted-theme">Removes this comment and its replies permanently.</p>
+      <div class="flex gap-2">
+        <button type="button" data-close-modal="deleteCommentModal" class="flex-1 py-2.5 rounded-full pill-surface text-xs font-semibold text-theme">Cancel</button>
+        <button type="button" id="confirmDeleteCommentBtn" class="flex-1 py-2.5 rounded-full bg-coralRose text-xs font-bold text-white">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lowkey_aurora_v1';
+    const COOLDOWN_MS = 1800;
+
+    const GRADIENTS = [
+      'linear-gradient(135deg, #ff3b7f, #8b5cf6)',
+      'linear-gradient(135deg, #10e8c0, #3b82f6)',
+      'linear-gradient(135deg, #ffb020, #ff3b7f)',
+      'linear-gradient(135deg, #8b5cf6, #10e8c0)',
+    ];
+
+    const SIGNAL_META = {
+      just_friend: { label: 'Just a friend', color: '#10e8c0', bg: 'rgba(16, 232, 192, 0.14)' },
+      wanna_be_friends: { label: 'Wanna be friends', color: '#ffb020', bg: 'rgba(255, 176, 32, 0.15)' },
+      crush: { label: 'I have a crush on you', color: '#ff3b7f', bg: 'rgba(255, 59, 127, 0.16)' },
+    };
+
+    const VIBE_META = {
+      just_saying: { label: 'Just saying', color: '#c4b5fd', bg: 'rgba(139, 92, 246, 0.18)' },
+      friend: { label: 'Friend', color: '#10e8c0', bg: 'rgba(16, 232, 192, 0.16)' },
+      crush: { label: 'Crush', color: '#ff3b7f', bg: 'rgba(255, 59, 127, 0.18)' },
+      hype: { label: 'Hype', color: '#ffb020', bg: 'rgba(255, 176, 32, 0.18)' },
+    };
+
+    const DEFAULT_STATE = {
+      theme: 'dark',
+      cookieAccepted: false,
+      privacyPin: '',
+      activeUserId: 'u_kile',
+      profiles: [
+        { id: 'u_kile', name: 'Kile', handle: 'kile', initials: 'KL', bio: 'music, late drives, and quiet honesty.', gradient: GRADIENTS[0] },
+        { id: 'u_maya', name: 'Maya Chen', handle: 'maya', initials: 'MC', bio: 'design student. always down for iced matcha.', gradient: GRADIENTS[1] },
+        { id: 'u_dev', name: 'Devon Brooks', handle: 'devon', initials: 'DB', bio: 'film photography & vinyl records.', gradient: GRADIENTS[2] },
+        { id: 'u_sara', name: 'Sara Patel', handle: 'sara', initials: 'SP', bio: 'building side projects and avoiding small talk.', gradient: GRADIENTS[3] },
+      ],
+      signals: [
+        { id: 's1', toId: 'u_kile', type: 'crush', visibility: 'unknown', fromName: '', fromHandle: '', note: 'you always make the whole room lighter.', createdAt: Date.now() - 3600000 * 3 },
+        { id: 's2', toId: 'u_kile', type: 'wanna_be_friends', visibility: 'known', fromName: 'Maya Chen', fromHandle: 'maya', note: 'we should grab coffee sometime this week.', createdAt: Date.now() - 3600000 * 9 },
+        { id: 's3', toId: 'u_kile', type: 'just_friend', visibility: 'known', fromName: 'Devon Brooks', fromHandle: 'devon', note: 'appreciate you always being real.', createdAt: Date.now() - 3600000 * 24 },
+      ],
+      comments: [
+        {
+          id: 'c1', toId: 'u_kile', visibility: 'unknown', fromName: '', fromHandle: '', vibe: 'crush',
+          text: 'genuinely the best energy on the timeline lately.', likes: 7, likedByMe: false,
+          createdAt: Date.now() - 3600000 * 2,
+          replies: [{ id: 'r1', visibility: 'known', fromName: 'Kile', fromHandle: 'kile', text: 'appreciate that, whoever you are.', createdAt: Date.now() - 3600000 * 1 }],
+        },
+        {
+          id: 'c2', toId: 'u_kile', visibility: 'known', fromName: 'Maya Chen', fromHandle: 'maya', vibe: 'friend',
+          text: 'still waiting on that late drive playlist link.', likes: 4, likedByMe: false,
+          createdAt: Date.now() - 3600000 * 11, replies: [],
+        },
+      ],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            profiles: Array.isArray(parsed.profiles) && parsed.profiles.length ? parsed.profiles : DEFAULT_STATE.profiles,
+            signals: Array.isArray(parsed.signals) ? parsed.signals : DEFAULT_STATE.signals,
+            comments: Array.isArray(parsed.comments) ? parsed.comments : DEFAULT_STATE.comments,
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+    let currentView = 'send';
+    let selectedRecipientId = state.profiles[0].id;
+    let sendType = 'crush';
+    let sendVisibility = 'unknown';
+    let signalFilter = 'all';
+    let searchQuery = '';
+    let unlockedSession = false;
+    let lastSentAt = 0;
+
+    let pubTarget = null;
+    let pubType = 'crush';
+    let pubVisibility = 'unknown';
+
+    let commentSort = 'newest';
+    let commentVisibility = 'unknown';
+    let commentVibe = 'just_saying';
+    let activeReplyId = null;
+    let pendingDeleteCommentId = null;
+    let lastCommentAt = 0;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function initialsFrom(name) {
+      const parts = String(name || 'U').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'LK';
+    }
+
+    function timeAgo(ts) {
+      const diff = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function getActiveUser() {
+      return state.profiles.find(p => p.id === state.activeUserId) || state.profiles[0];
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+      document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0c0714' : '#fbf8ff');
+    }
+
+    function shareUrlFor(handle) {
+      const base = window.location.href.split('#')[0].split('?')[0];
+      return `${base}#u/${encodeURIComponent(handle)}`;
+    }
+
+    function renderHeader() {
+      const user = getActiveUser();
+      const av = document.getElementById('headerAvatar');
+      av.textContent = user.initials;
+      av.style.background = user.gradient;
+      document.getElementById('headerHandle').textContent = `@${user.handle}`;
+      document.getElementById('navSignalBadge').textContent = state.signals.filter(s => s.toId === user.id).length;
+      document.getElementById('navCommentBadge').textContent = state.comments.filter(c => c.toId === user.id).length;
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.nav === currentView);
+      });
+    }
+
+    function showView(view, updateHash = true) {
+      currentView = view;
+      document.querySelectorAll('.app-view').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`) || document.getElementById('view-404');
+      target.classList.remove('hidden');
+      if (updateHash && ['send', 'signals', 'comments', 'link'].includes(view)) {
+        history.replaceState(null, '', `#${view}`);
+      }
+      renderHeader();
+      if (view === 'send') renderSendView();
+      if (view === 'signals') renderSignalsView();
+      if (view === 'comments') renderCommentsView();
+      if (view === 'link') renderLinkView();
+    }
+
+    function renderSendView() {
+      const q = searchQuery.toLowerCase();
+      const list = state.profiles.filter(p => !q || p.name.toLowerCase().includes(q) || p.handle.toLowerCase().includes(q) || p.bio.toLowerCase().includes(q));
+      if (!list.some(p => p.id === selectedRecipientId) && list[0]) selectedRecipientId = list[0].id;
+
+      const listEl = document.getElementById('recipientList');
+      listEl.innerHTML = list.length ? list.map(p => {
+        const active = p.id === selectedRecipientId;
+        return `
+          <button type="button" data-pick-user="${p.id}" class="w-full p-3 rounded-2xl flex items-center gap-3 text-left transition ${active ? 'pill-surface ring-1 ring-coralRose/60' : 'hover:bg-white/5'}">
+            <span class="w-9 h-9 rounded-xl text-xs font-mono font-bold text-white flex items-center justify-center shrink-0" style="background:${p.gradient}">${escapeHtml(p.initials)}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-bold text-theme truncate">${escapeHtml(p.name)}</span>
+              <span class="block font-mono text-[10px] text-muted-theme truncate">@${escapeHtml(p.handle)}</span>
+            </span>
+          </button>
+        `;
+      }).join('') : `<p class="font-mono text-xs text-muted-theme p-3">No matching profiles.</p>`;
+
+      listEl.querySelectorAll('[data-pick-user]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedRecipientId = btn.dataset.pickUser;
+          renderSendView();
+        });
+      });
+
+      const target = state.profiles.find(p => p.id === selectedRecipientId) || state.profiles[0];
+      const tAv = document.getElementById('targetAvatar');
+      tAv.textContent = target.initials;
+      tAv.style.background = target.gradient;
+      document.getElementById('targetName').textContent = target.name;
+      document.getElementById('targetHandle').textContent = `@${target.handle}`;
+      document.getElementById('targetBio').textContent = target.bio;
+
+      const isUnk = sendVisibility === 'unknown';
+      document.getElementById('visUnknownBtn').style.background = isUnk ? 'linear-gradient(135deg, #ff3b7f, #8b5cf6)' : 'transparent';
+      document.getElementById('visUnknownBtn').className = `px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${isUnk ? 'text-white' : 'text-muted-theme'}`;
+      document.getElementById('visKnownBtn').style.background = !isUnk ? 'linear-gradient(135deg, #ff3b7f, #8b5cf6)' : 'transparent';
+      document.getElementById('visKnownBtn').className = `px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${!isUnk ? 'text-white' : 'text-muted-theme'}`;
+      document.getElementById('knownSenderFields').classList.toggle('hidden', isUnk);
+
+      document.querySelectorAll('.signal-type-btn').forEach(btn => {
+        const type = btn.dataset.signalType;
+        const active = type === sendType;
+        const meta = SIGNAL_META[type];
+        btn.style.borderColor = active ? meta.color : '';
+        btn.style.background = active ? meta.bg : '';
+      });
+
+      document.getElementById('signalModeSummary').textContent =
+        `Sending as ${isUnk ? 'Unknown' : 'Known'} · ${SIGNAL_META[sendType].label}`;
+    }
+
+    function renderSignalsView() {
+      const user = getActiveUser();
+      document.getElementById('signalsOwnerHandle').textContent = `@${user.handle}`;
+
+      const locked = Boolean(state.privacyPin) && !unlockedSession;
+      document.getElementById('pinLockCard').classList.toggle('hidden', !locked);
+      document.getElementById('signalsContent').classList.toggle('hidden', locked);
+      document.getElementById('lockNowBtn').classList.toggle('hidden', !state.privacyPin || locked);
+      if (locked) return;
+
+      const mine = state.signals.filter(s => s.toId === user.id);
+      document.getElementById('kpiTotal').textContent = mine.length;
+      document.getElementById('kpiFriends').textContent = mine.filter(s => s.type === 'just_friend').length;
+      document.getElementById('kpiWanna').textContent = mine.filter(s => s.type === 'wanna_be_friends').length;
+      document.getElementById('kpiCrushes').textContent = mine.filter(s => s.type === 'crush').length;
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const active = btn.dataset.filter === signalFilter;
+        btn.style.background = active ? 'linear-gradient(135deg, #ff3b7f, #8b5cf6)' : 'transparent';
+        btn.className = `filter-pill px-3 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'text-white' : 'text-muted-theme'}`;
+      });
+
+      const q = searchQuery.toLowerCase();
+      const filtered = mine
+        .filter(s => signalFilter === 'all' || s.type === signalFilter)
+        .filter(s => !q || (s.note || '').toLowerCase().includes(q) || (s.fromName || '').toLowerCase().includes(q) || (s.fromHandle || '').toLowerCase().includes(q));
+
+      const grid = document.getElementById('signalsGrid');
+      grid.innerHTML = filtered.length ? filtered.map(s => {
+        const meta = SIGNAL_META[s.type] || SIGNAL_META.crush;
+        const sender = s.visibility === 'known' && (s.fromName || s.fromHandle)
+          ? `${escapeHtml(s.fromName || '@' + s.fromHandle)}`
+          : 'Unknown';
+        return `
+          <article class="bento-card p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-semibold" style="background:${meta.bg}; color:${meta.color};">${meta.label}</span>
+              <span class="font-mono text-[10px] text-muted-theme">${timeAgo(s.createdAt)}</span>
+            </div>
+            <p class="text-sm font-bold text-theme">${sender}</p>
+            <p class="text-xs text-muted-theme leading-relaxed">${s.note ? escapeHtml(s.note) : 'No extra note attached.'}</p>
+          </article>
+        `;
+      }).join('') : `<div class="col-span-full bento-card p-8 text-center font-mono text-xs text-muted-theme">No signals match this filter yet.</div>`;
+    }
+
+    function renderCommentsView() {
+      const user = getActiveUser();
+      document.getElementById('commentsOwnerHandle').textContent = `@${user.handle}`;
+      document.querySelectorAll('.comment-sort-btn').forEach(btn => {
+        const active = btn.dataset.sort === commentSort;
+        btn.style.background = active ? 'linear-gradient(135deg, #10e8c0, #8b5cf6)' : 'transparent';
+        btn.className = `comment-sort-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition ${active ? 'text-slate-950' : 'text-muted-theme'}`;
+      });
+      renderCommentSection(document.getElementById('commentsTabMount'), user, true);
+    }
+
+    function renderCommentSection(mountEl, targetUser, isOwnerView) {
+      if (!mountEl || !targetUser) return;
+      const isUnk = commentVisibility === 'unknown';
+      const q = searchQuery.toLowerCase();
+
+      const items = state.comments
+        .filter(c => c.toId === targetUser.id)
+        .filter(c => {
+          if (!q) return true;
+          return (c.text || '').toLowerCase().includes(q) || (c.fromName || '').toLowerCase().includes(q) ||
+            (c.replies || []).some(r => (r.text || '').toLowerCase().includes(q));
+        })
+        .sort((a, b) => commentSort === 'top' ? ((b.likes - a.likes) || (b.createdAt - a.createdAt)) : (b.createdAt - a.createdAt));
+
+      const vibesHtml = Object.entries(VIBE_META).map(([k, m]) => {
+        const active = k === commentVibe;
+        return `<button type="button" data-cvibe="${k}" class="px-3 py-1 rounded-full font-mono text-[10px] transition" style="background:${active ? m.bg : 'var(--bg-pill)'}; color:${active ? m.color : 'var(--text-muted)'}; border:1px solid ${active ? m.color : 'var(--border-subtle)'};">${m.label}</button>`;
+      }).join('');
+
+      const cardsHtml = items.length ? items.map(c => {
+        const v = VIBE_META[c.vibe] || VIBE_META.just_saying;
+        const known = c.visibility === 'known' && (c.fromName || c.fromHandle);
+        const author = known ? escapeHtml(c.fromName || '@' + c.fromHandle) : 'Unknown';
+        const repliesHtml = (c.replies || []).map(r => {
+          const rAuthor = r.visibility === 'known' && (r.fromName || r.fromHandle) ? escapeHtml(r.fromName || '@' + r.fromHandle) : 'Unknown';
+          return `<div class="pl-3 border-l-2 border-hyperViolet/50 space-y-0.5"><div class="flex justify-between font-mono text-[10px] text-muted-theme"><span class="text-theme font-semibold">${rAuthor}</span><span>${timeAgo(r.createdAt)}</span></div><p class="text-xs text-theme/90">${escapeHtml(r.text)}</p></div>`;
+        }).join('');
+
+        return `
+          <article class="bento-card p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-bold text-theme">${author}</p>
+                <p class="font-mono text-[10px] text-muted-theme">${timeAgo(c.createdAt)}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px]" style="background:${v.bg}; color:${v.color};">${v.label}</span>
+            </div>
+            <p class="text-sm text-theme leading-relaxed">${escapeHtml(c.text)}</p>
+            <div class="flex items-center justify-between pt-2 border-t border-theme">
+              <div class="flex items-center gap-2">
+                <button type="button" data-like-id="${c.id}" class="px-3 py-1 rounded-full pill-surface font-mono text-[11px] transition ${c.likedByMe ? 'text-coralRose border-coralRose/50' : 'text-muted-theme'}">Like ${c.likes}</button>
+                <button type="button" data-reply-toggle="${c.id}" class="px-3 py-1 rounded-full pill-surface font-mono text-[11px] text-muted-theme hover:text-theme transition">Reply</button>
+              </div>
+              ${isOwnerView ? `<button type="button" data-del-comment="${c.id}" class="font-mono text-[10px] text-muted-theme hover:text-coralRose">delete</button>` : ''}
+            </div>
+            ${repliesHtml ? `<div class="space-y-2 pt-1">${repliesHtml}</div>` : ''}
+            ${activeReplyId === c.id ? `
+              <form data-reply-form="${c.id}" class="flex gap-2 pt-1">
+                <input type="text" name="replyText" maxlength="200" placeholder="Write a reply..." class="flex-1 rounded-full pill-surface px-3.5 py-1.5 text-xs text-theme focus:outline-none" />
+                <button type="submit" class="cta-aurora px-4 py-1.5 rounded-full text-[11px] font-bold text-white">Post</button>
+              </form>
+            ` : ''}
+          </article>
+        `;
+      }).join('') : `<div class="bento-card p-8 text-center font-mono text-xs text-muted-theme">No comments yet. Say something first.</div>`;
+
+      mountEl.innerHTML = `
+        <div class="bento-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-muted-theme">Say something</span>
+            <div class="p-0.5 rounded-full pill-surface grid grid-cols-2 gap-0.5">
+              <button type="button" data-cvis="unknown" class="px-3 py-1 rounded-full text-[10px] font-semibold ${isUnk ? 'text-white' : 'text-muted-theme'}" style="background:${isUnk ? 'linear-gradient(135deg, #ff3b7f, #8b5cf6)' : 'transparent'}">Unknown</button>
+              <button type="button" data-cvis="known" class="px-3 py-1 rounded-full text-[10px] font-semibold ${!isUnk ? 'text-white' : 'text-muted-theme'}" style="background:${!isUnk ? 'linear-gradient(135deg, #ff3b7f, #8b5cf6)' : 'transparent'}">Known</button>
+            </div>
+          </div>
+          <div class="${isUnk ? 'hidden' : 'grid'} grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="cFromName" type="text" maxlength="28" placeholder="Your name" value="${escapeHtml(isOwnerView ? getActiveUser().name : '')}" class="rounded-xl pill-surface px-3.5 py-2 text-xs text-theme" />
+            <input id="cFromHandle" type="text" maxlength="24" placeholder="@handle" value="${escapeHtml(isOwnerView ? getActiveUser().handle : '')}" class="rounded-xl pill-surface px-3.5 py-2 text-xs font-mono text-theme" />
+          </div>
+          <textarea id="cTextInput" rows="3" maxlength="280" placeholder="Drop a public comment for @${escapeHtml(targetUser.handle)}..." class="w-full rounded-2xl pill-surface px-4 py-3 text-sm text-theme resize-none focus:outline-none"></textarea>
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span id="cErrorMsg" class="text-coralRose"></span>
+            <span id="cCharCount" class="text-muted-theme">0 / 280</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">${vibesHtml}</div>
+            <button type="button" id="cSubmitBtn" class="cta-aurora px-5 py-2 rounded-full text-xs font-bold text-white">Post comment</button>
+          </div>
+        </div>
+        <div class="space-y-3">${cardsHtml}</div>
+      `;
+
+      mountEl.querySelectorAll('[data-cvis]').forEach(b => b.addEventListener('click', () => { commentVisibility = b.dataset.cvis; renderCommentSection(mountEl, targetUser, isOwnerView); }));
+      mountEl.querySelectorAll('[data-cvibe]').forEach(b => b.addEventListener('click', () => { commentVibe = b.dataset.cvibe; renderCommentSection(mountEl, targetUser, isOwnerView); }));
+      const ta = mountEl.querySelector('#cTextInput');
+      const countEl = mountEl.querySelector('#cCharCount');
+      const errEl = mountEl.querySelector('#cErrorMsg');
+      ta.addEventListener('input', () => { countEl.textContent = `${ta.value.length} / 280`; });
+
+      mountEl.querySelector('#cSubmitBtn').addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastCommentAt < COOLDOWN_MS) { errEl.textContent = 'Wait a moment before posting again.'; return; }
+        const text = ta.value.trim();
+        if (text.length < 2) { errEl.textContent = 'Write at least 2 characters.'; return; }
+        if (/https?:\/\//i.test(text)) { errEl.textContent = 'Links are blocked in comments.'; return; }
+        let fromName = '', fromHandle = '';
+        if (commentVisibility === 'known') {
+          fromName = (mountEl.querySelector('#cFromName')?.value || '').trim();
+          fromHandle = (mountEl.querySelector('#cFromHandle')?.value || '').trim().replace(/^@+/, '').toLowerCase();
+          if (!fromName && !fromHandle) { errEl.textContent = 'Enter your name or @handle.'; return; }
+        }
+        lastCommentAt = now;
+        state.comments.unshift({ id: 'c_' + now, toId: targetUser.id, visibility: commentVisibility, fromName, fromHandle, vibe: commentVibe, text, likes: 0, likedByMe: false, createdAt: now, replies: [] });
+        saveState();
+        renderHeader();
+        showToast('Comment posted');
+        renderCommentSection(mountEl, targetUser, isOwnerView);
+      });
+
+      mountEl.querySelectorAll('[data-like-id]').forEach(b => b.addEventListener('click', () => {
+        const item = state.comments.find(c => c.id === b.dataset.likeId);
+        if (!item) return;
+        item.likedByMe = !item.likedByMe;
+        item.likes = Math.max(0, item.likes + (item.likedByMe ? 1 : -1));
+        saveState();
+        renderCommentSection(mountEl, targetUser, isOwnerView);
+      }));
+
+      mountEl.querySelectorAll('[data-reply-toggle]').forEach(b => b.addEventListener('click', () => {
+        activeReplyId = activeReplyId === b.dataset.replyToggle ? null : b.dataset.replyToggle;
+        renderCommentSection(mountEl, targetUser, isOwnerView);
+      }));
+
+      mountEl.querySelectorAll('[data-reply-form]').forEach(form => form.addEventListener('submit', e => {
+        e.preventDefault();
+        const text = form.replyText.value.trim();
+        if (!text) return;
+        const item = state.comments.find(c => c.id === form.dataset.replyForm);
+        if (!item) return;
+        const act = getActiveUser();
+        const known = commentVisibility === 'known' || state.activeUserId === targetUser.id;
+        item.replies.push({ id: 'r_' + Date.now(), visibility: known ? 'known' : 'unknown', fromName: known ? act.name : '', fromHandle: known ? act.handle : '', text, createdAt: Date.now() });
+        activeReplyId = null;
+        saveState();
+        showToast('Reply posted');
+        renderCommentSection(mountEl, targetUser, isOwnerView);
+      }));
+
+      mountEl.querySelectorAll('[data-del-comment]').forEach(b => b.addEventListener('click', () => {
+        pendingDeleteCommentId = b.dataset.delComment;
+        openModal('deleteCommentModal');
+      }));
+    }
+
+    function renderLinkView() {
+      const user = getActiveUser();
+      document.getElementById('myShareUrlText').textContent = shareUrlFor(user.handle);
+    }
+
+    function openPublicLink(rawHandle) {
+      const clean = String(rawHandle || '').replace(/^@+/, '').toLowerCase();
+      pubTarget = state.profiles.find(p => p.handle.toLowerCase() === clean) || state.profiles[0];
+      pubType = 'crush';
+      pubVisibility = 'unknown';
+
+      const av = document.getElementById('pubAvatar');
+      av.textContent = pubTarget.initials;
+      av.style.background = pubTarget.gradient;
+      document.getElementById('pubName').textContent = pubTarget.name;
+      document.getElementById('pubHandle').textContent = `@${pubTarget.handle}`;
+      document.getElementById('pubBio').textContent = pubTarget.bio;
+
+      document.getElementById('publicDropForm').classList.remove('hidden');
+      document.getElementById('publicSuccessScreen').classList.add('hidden');
+      syncPublicControls();
+      renderCommentSection(document.getElementById('publicCommentsMount'), pubTarget, false);
+      showView('public', false);
+    }
+
+    function syncPublicControls() {
+      const isUnk = pubVisibility === 'unknown';
+      document.getElementById('pubVisUnknownBtn').style.background = isUnk ? 'linear-gradient(135deg, #ff3b7f, #8b5cf6)' : 'transparent';
+      document.getElementById('pubVisUnknownBtn').className = `px-3 py-1 rounded-full text-[11px] font-semibold ${isUnk ? 'text-white' : 'text-muted-theme'}`;
+      document.getElementById('pubVisKnownBtn').style.background = !isUnk ? 'linear-gradient(135deg, #ff3b7f, #8b5cf6)' : 'transparent';
+      document.getElementById('pubVisKnownBtn').className = `px-3 py-1 rounded-full text-[11px] font-semibold ${!isUnk ? 'text-white' : 'text-muted-theme'}`;
+      document.getElementById('pubKnownFields').classList.toggle('hidden', isUnk);
+
+      document.querySelectorAll('.pub-type-btn').forEach(btn => {
+        const meta = SIGNAL_META[btn.dataset.pubType];
+        const active = btn.dataset.pubType === pubType;
+        btn.style.borderColor = active ? meta.color : '';
+        btn.style.background = active ? meta.bg : '';
+      });
+    }
+
+    function openModal(id) {
+      if (id === 'accountModal') renderAccountModal();
+      document.getElementById(id)?.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function renderAccountModal() {
+      const list = document.getElementById('accountSwitchList');
+      list.innerHTML = state.profiles.map(p => {
+        const active = p.id === state.activeUserId;
+        return `<button type="button" data-switch-user="${p.id}" class="w-full p-2.5 rounded-xl pill-surface flex items-center justify-between text-left ${active ? 'ring-1 ring-coralRose' : ''}"><span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg text-[10px] font-mono font-bold text-white flex items-center justify-center" style="background:${p.gradient}">${p.initials}</span><span class="text-xs font-bold text-theme">${escapeHtml(p.name)} <span class="font-mono text-muted-theme">@${escapeHtml(p.handle)}</span></span></span>${active ? '<span class="font-mono text-[10px] text-cyanMint">active</span>' : ''}</button>`;
+      }).join('');
+      list.querySelectorAll('[data-switch-user]').forEach(btn => btn.addEventListener('click', () => {
+        state.activeUserId = btn.dataset.switchUser;
+        selectedRecipientId = state.activeUserId;
+        unlockedSession = false;
+        saveState();
+        closeModal('accountModal');
+        showView(currentView, false);
+        showToast('Switched account');
+      }));
+    }
+
+    // Bindings
+    document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { closeModal('mobileDrawer'); showView(b.dataset.nav); }));
+    document.querySelectorAll('[data-open-modal]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.openModal)));
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); });
+    document.getElementById('accountBtn').addEventListener('click', () => openModal('accountModal'));
+    document.getElementById('drawerAccountBtn').addEventListener('click', () => { closeModal('mobileDrawer'); openModal('accountModal'); });
+    document.getElementById('openCreateFromSendBtn').addEventListener('click', () => openModal('accountModal'));
+    document.getElementById('openAccountFromLinkBtn').addEventListener('click', () => openModal('accountModal'));
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => openModal('mobileDrawer'));
+
+    document.getElementById('visUnknownBtn').addEventListener('click', () => { sendVisibility = 'unknown'; renderSendView(); });
+    document.getElementById('visKnownBtn').addEventListener('click', () => { sendVisibility = 'known'; renderSendView(); });
+    document.querySelectorAll('.signal-type-btn').forEach(b => b.addEventListener('click', () => { sendType = b.dataset.signalType; renderSendView(); }));
+
+    const noteInput = document.getElementById('signalNoteInput');
+    noteInput.addEventListener('input', () => { document.getElementById('signalNoteCount').textContent = `${noteInput.value.length} / 140`; });
+
+    document.getElementById('sendSignalBtn').addEventListener('click', () => {
+      const now = Date.now();
+      const err = document.getElementById('signalErrorMsg');
+      if (now - lastSentAt < COOLDOWN_MS) { err.textContent = 'Wait a second before sending another signal.'; return; }
+      const target = state.profiles.find(p => p.id === selectedRecipientId) || state.profiles[0];
+      let fromName = '', fromHandle = '';
+      if (sendVisibility === 'known') {
+        fromName = document.getElementById('senderNameInput').value.trim();
+        fromHandle = document.getElementById('senderHandleInput').value.trim().replace(/^@+/, '').toLowerCase();
+        if (!fromName && !fromHandle) { err.textContent = 'Enter your name or @handle for Known mode.'; return; }
+      }
+      err.textContent = '';
+      lastSentAt = now;
+      state.signals.unshift({ id: 's_' + now, toId: target.id, type: sendType, visibility: sendVisibility, fromName, fromHandle, note: noteInput.value.trim(), createdAt: now });
+      noteInput.value = '';
+      document.getElementById('signalNoteCount').textContent = '0 / 140';
+      saveState();
+      renderHeader();
+      showToast(`Signal sent to @${target.handle}`);
+    });
+
+    document.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => { signalFilter = b.dataset.filter; renderSignalsView(); }));
+    document.getElementById('unlockPinBtn').addEventListener('click', () => {
+      if (document.getElementById('unlockPinInput').value.trim() === state.privacyPin) {
+        unlockedSession = true;
+        document.getElementById('unlockPinError').classList.add('hidden');
+        document.getElementById('unlockPinInput').value = '';
+        renderSignalsView();
+      } else {
+        document.getElementById('unlockPinError').classList.remove('hidden');
+      }
+    });
+    document.getElementById('lockNowBtn').addEventListener('click', () => { unlockedSession = false; renderSignalsView(); });
+
+    document.querySelectorAll('.comment-sort-btn').forEach(b => b.addEventListener('click', () => { commentSort = b.dataset.sort; renderCommentsView(); }));
+
+    document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+      const url = shareUrlFor(getActiveUser().handle);
+      try { navigator.clipboard?.writeText(url); } catch (e) {}
+      showToast('Link copied');
+    });
+    document.getElementById('previewPublicLinkBtn').addEventListener('click', () => openPublicLink(getActiveUser().handle));
+
+    document.querySelectorAll('.social-share-btn').forEach(b => b.addEventListener('click', () => {
+      const user = getActiveUser();
+      const url = shareUrlFor(user.handle);
+      const text = `Send a friend, wanna-be-friends, or crush signal (unknown or known) to @${user.handle}: ${url}`;
+      if (b.dataset.social === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      else if (b.dataset.social === 'x') window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      else { try { navigator.clipboard?.writeText(text); } catch (e) {} showToast(`${b.textContent} caption copied`); }
+    }));
+
+    document.getElementById('pubVisUnknownBtn').addEventListener('click', () => { pubVisibility = 'unknown'; syncPublicControls(); });
+    document.getElementById('pubVisKnownBtn').addEventListener('click', () => { pubVisibility = 'known'; syncPublicControls(); });
+    document.querySelectorAll('.pub-type-btn').forEach(b => b.addEventListener('click', () => { pubType = b.dataset.pubType; syncPublicControls(); }));
+
+    document.getElementById('pubSendBtn').addEventListener('click', () => {
+      if (!pubTarget) return;
+      const err = document.getElementById('pubErrorMsg');
+      let fromName = '', fromHandle = '';
+      if (pubVisibility === 'known') {
+        fromName = document.getElementById('pubSenderName').value.trim();
+        fromHandle = document.getElementById('pubSenderHandle').value.trim().replace(/^@+/, '').toLowerCase();
+        if (!fromName && !fromHandle) { err.textContent = 'Enter your name or @handle.'; return; }
+      }
+      err.textContent = '';
+      state.signals.unshift({ id: 's_' + Date.now(), toId: pubTarget.id, type: pubType, visibility: pubVisibility, fromName, fromHandle, note: document.getElementById('pubNoteInput').value.trim(), createdAt: Date.now() });
+      saveState();
+      renderHeader();
+      document.getElementById('publicDropForm').classList.add('hidden');
+      document.getElementById('publicSuccessScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('pubAnotherBtn').addEventListener('click', () => {
+      document.getElementById('pubNoteInput').value = '';
+      document.getElementById('publicSuccessScreen').classList.add('hidden');
+      document.getElementById('publicDropForm').classList.remove('hidden');
+    });
+    document.getElementById('pubCreateBtn').addEventListener('click', () => { showView('send'); openModal('accountModal'); });
+
+    document.getElementById('togglePinVisBtn').addEventListener('click', () => {
+      const inp = document.getElementById('accPinInput');
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      document.getElementById('togglePinVisBtn').textContent = isPass ? 'Hide' : 'Show';
+    });
+
+    document.getElementById('createAccountForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('accNameInput').value.trim();
+      const handle = document.getElementById('accHandleInput').value.trim().replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_]/g, '') || 'user';
+      const bio = document.getElementById('accBioInput').value.trim() || 'new on lowkey.';
+      const pin = document.getElementById('accPinInput').value.trim();
+      const id = 'u_' + Date.now();
+      state.profiles.unshift({ id, name, handle, initials: initialsFrom(name), bio, gradient: GRADIENTS[state.profiles.length % GRADIENTS.length] });
+      state.activeUserId = id;
+      selectedRecipientId = id;
+      if (pin) { state.privacyPin = pin; unlockedSession = true; }
+      saveState();
+      e.target.reset();
+      closeModal('accountModal');
+      showView('link');
+      showToast(`Created @${handle}`);
+    });
+
+    document.getElementById('confirmDeleteCommentBtn').addEventListener('click', () => {
+      if (pendingDeleteCommentId) {
+        state.comments = state.comments.filter(c => c.id !== pendingDeleteCommentId);
+        pendingDeleteCommentId = null;
+        saveState();
+        renderHeader();
+        closeModal('deleteCommentModal');
+        showToast('Comment deleted');
+        if (currentView === 'comments') renderCommentsView();
+        if (currentView === 'public' && pubTarget) renderCommentSection(document.getElementById('publicCommentsMount'), pubTarget, false);
+      }
+    });
+
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      selectedRecipientId = state.profiles[0].id;
+      unlockedSession = false;
+      applyTheme();
+      closeModal('resetModal');
+      showView('send');
+      showToast('Local data reset');
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (e.target.website.value) return;
+      e.target.reset();
+      closeModal('contactModal');
+      showToast('Message sent');
+    });
+
+    const searchInput = document.getElementById('globalSearchInput');
+    const clearSearch = document.getElementById('clearSearchBtn');
+    const drawerSearch = document.getElementById('drawerSearchInput');
+    function onSearch(val) {
+      searchQuery = val.trim();
+      clearSearch.classList.toggle('hidden', !searchQuery);
+      if (currentView === 'send') renderSendView();
+      if (currentView === 'signals') renderSignalsView();
+      if (currentView === 'comments') renderCommentsView();
+    }
+    searchInput.addEventListener('input', e => { drawerSearch.value = e.target.value; onSearch(e.target.value); });
+    drawerSearch.addEventListener('input', e => { searchInput.value = e.target.value; onSearch(e.target.value); });
+    clearSearch.addEventListener('click', () => { searchInput.value = ''; drawerSearch.value = ''; onSearch(''); });
+
+    if (!state.cookieAccepted) document.getElementById('cookieBanner').classList.remove('hidden');
+    document.getElementById('acceptCookiesBtn').addEventListener('click', () => { state.cookieAccepted = true; saveState(); document.getElementById('cookieBanner').classList.add('hidden'); });
+
+    const backTop = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => backTop.classList.toggle('hidden', window.scrollY < 320));
+    backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    ['accountModal', 'aboutModal', 'faqModal', 'contactModal', 'privacyModal', 'termsModal', 'resetModal', 'deleteCommentModal', 'mobileDrawer'].forEach(id => {
+      const el = document.getElementById(id);
+      el?.addEventListener('click', e => { if (e.target === el) closeModal(id); });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') ['accountModal', 'aboutModal', 'faqModal', 'contactModal', 'privacyModal', 'termsModal', 'resetModal', 'deleteCommentModal', 'mobileDrawer'].forEach(closeModal);
+    });
+
+    function routeFromLocation() {
+      const params = new URLSearchParams(window.location.search);
+      const toParam = params.get('to');
+      if (toParam) { openPublicLink(toParam); return; }
+      const hash = window.location.hash.replace(/^#/, '').trim();
+      if (!hash || hash === 'send') showView('send', false);
+      else if (hash.toLowerCase().startsWith('u/')) openPublicLink(hash.slice(2));
+      else if (['signals', 'comments', 'link'].includes(hash.toLowerCase())) showView(hash.toLowerCase(), false);
+      else showView('404', false);
+    }
+
+    window.addEventListener('hashchange', routeFromLocation);
+    applyTheme();
+    routeFromLocation();
+  </script>
+</body>
+</html>
